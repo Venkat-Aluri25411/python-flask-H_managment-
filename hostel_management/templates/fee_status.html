@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Fee Status - HostelHub{% endblock %}
+
+{% block page_heading %}Hostel Fees & Payments{% endblock %}
+{% block page_subheading %}Track your payment history and current financial status.{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; align-items: start;">
+    
+    <!-- Status Card -->
+    <div class="glass-card">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-receipt" style="color: var(--color-primary);"></i> Current Balance
+        </h2>
+        
+        <div style="text-align: center; padding: 2rem 1rem;">
+            <div style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.75rem;">FEE STATE</div>
+            
+            {% if student.fee_status == 'Paid' %}
+                <span class="badge badge-success" style="font-size: 1.6rem; padding: 0.6rem 2rem; margin-bottom: 1.5rem; letter-spacing: 0.5px;">
+                    <i class="fa-solid fa-circle-check" style="margin-right: 0.5rem;"></i> PAID
+                </span>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5;">
+                    Your account has no outstanding balances for this semester. All dues are clear.
+                </p>
+            {% else %}
+                <span class="badge badge-danger" style="font-size: 1.6rem; padding: 0.6rem 2rem; margin-bottom: 1.5rem; letter-spacing: 0.5px;">
+                    <i class="fa-solid fa-triangle-exclamation" style="margin-right: 0.5rem;"></i> UNPAID
+                </span>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; margin-bottom: 1.5rem;">
+                    Please proceed to the admin office to clear your pending dues.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Payments Log -->
+    <div class="glass-card">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-file-invoice-dollar" style="color: var(--color-success);"></i> Transaction Logs
+        </h2>
+        
+        {% if payments %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Payment ID</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                            <tr>
+                                <td>#PAY{{ payment.payment_id }}</td>
+                                <td style="font-weight: 600; color: var(--text-primary);">&#8377; {{ payment.amount }}</td>
+                                <td>{{ payment.payment_date }}</td>
+                                <td>
+                                    <span class="badge badge-success">Paid</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; color: var(--text-muted); padding: 3.5rem 1rem;">
+                <i class="fa-solid fa-ban" style="font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                <p>No transactions registered under this profile.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

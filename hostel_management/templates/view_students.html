@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Directory - HostelHub{% endblock %}
+
+{% block page_heading %}Student Directory{% endblock %}
+{% block page_subheading %}Displaying registered students, allocations, and account states.{% endblock %}
+
+{% block top_bar_actions %}
+<a href="{{ url_for('add_student') }}" class="btn btn-primary">
+    <i class="fa-solid fa-user-plus"></i> Add Student
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+    <!-- Action / Filter Header -->
+    <div class="action-header">
+        <form action="{{ url_for('view_students') }}" method="GET" style="display: flex; gap: 0.75rem; width: 100%; max-width: 500px;">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" name="search" class="form-control" placeholder="Search by name, email, hostel..." value="{{ search_query }}">
+            </div>
+            <button type="submit" class="btn btn-secondary">
+                Search
+            </button>
+            {% if search_query %}
+                <a href="{{ url_for('view_students') }}" class="btn btn-secondary" title="Clear Search">
+                    <i class="fa-solid fa-xmark"></i>
+                </a>
+            {% endif %}
+        </form>
+        
+        <div style="font-size: 0.9rem; color: var(--text-secondary);">
+            Found <strong>{{ total_records }}</strong> student(s)
+        </div>
+    </div>
+
+    <!-- Student Table -->
+    {% if students %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th>Gender</th>
+                        <th>Accommodations</th>
+                        <th>Fees</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                        <tr>
+                            <td>#{{ student.student_id }}</td>
+                            <td style="font-weight: 600;">{{ student.name }}</td>
+                            <td>{{ student.email_id }}</td>
+                            <td>{{ student.contact_number }}</td>
+                            <td>{{ student.gender }}</td>
+                            <td>
+                                {% if student.room %}
+                                    <span style="font-weight: 500; color: var(--color-primary);">{{ student.hostel_name }}</span>
+                                    <span style="color: var(--text-muted);">/</span>
+                                    <span style="font-weight: 600; color: var(--color-secondary);">{{ student.room }}</span>
+                                {% else %}
+                                    <span style="color: var(--text-muted); font-style: italic;">Unallocated</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if student.fee_status == 'Paid' %}
+                                    <span class="badge badge-success">Paid</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Unpaid</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <a href="{{ url_for('edit_student', student_id=student.student_id) }}" class="btn btn-secondary btn-sm" title="Edit Profile">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </a>
+                                    <a href="{{ url_for('delete_student', student_id=student.student_id) }}" class="btn btn-danger btn-sm" title="Delete Student">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Section -->
+        {% if total_pages > 1 %}
+            <div class="pagination">
+                <div class="pagination-info">
+                    Showing page {{ current_page }} of {{ total_pages }}
+                </div>
+                
+                <div class="pagination-buttons">
+                    {% if current_page > 1 %}
+                        <a href="{{ url_for('view_students', page=current_page-1, search=search_query) }}" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-angle-left"></i> Previous
+                        </a>
+                    {% endif %}
+                    
+                    {% if current_page < total_pages %}
+                        <a href="{{ url_for('view_students', page=current_page+1, search=search_query) }}" class="btn btn-secondary btn-sm">
+                            Next <i class="fa-solid fa-angle-right"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <div style="text-align: center; color: var(--text-muted); padding: 4rem 1rem;">
+            <i class="fa-solid fa-folder-open" style="font-size: 3rem; margin-bottom: 1.5rem; opacity: 0.5;"></i>
+            <p>No student records match your query.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

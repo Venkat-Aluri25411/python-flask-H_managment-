@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome to HostelHub{% endblock %}
+
+{% block main_body %}
+<div class="welcome-container">
+    <div class="welcome-logo">
+        <i class="fa-solid fa-hotel"></i>
+        <span>HostelHub</span>
+    </div>
+    <p class="welcome-subtitle">A modern, secure, and state-of-the-art Hostel Management System for students and administrators.</p>
+    
+    <div class="welcome-cards">
+        <a href="{{ url_for('student_login') }}" class="welcome-card-link">
+            <div class="glass-card welcome-card">
+                <i class="fa-solid fa-user-graduate"></i>
+                <h3>Student Portal</h3>
+                <p>Access your dashboard, apply for leaves, lodge complaints, view fee status, and check notices.</p>
+            </div>
+        </a>
+        
+        <a href="{{ url_for('admin_login') }}" class="welcome-card-link">
+            <div class="glass-card welcome-card">
+                <i class="fa-solid fa-user-tie"></i>
+                <h3>Staff & Admin Portal</h3>
+                <p>Manage hostel allocation, room maintenance, visitor logs, student leaves, and post circulars.</p>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

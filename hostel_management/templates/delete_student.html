@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Student - HostelHub{% endblock %}
+
+{% block page_heading %}Delete Student Registry Entry{% endblock %}
+{% block page_subheading %}Confirm deletion of student profile record.{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 500px; margin: 0 auto; text-align: center; border-color: rgba(239, 68, 68, 0.3);">
+    <i class="fa-solid fa-triangle-exclamation" style="font-size: 4rem; color: var(--color-danger); margin-bottom: 1.5rem; animation: shake 0.5s ease-in-out;"></i>
+    <h2 style="font-family: var(--font-outfit); font-weight: 700; margin-bottom: 1rem;">Are you absolutely sure?</h2>
+    
+    <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.5; margin-bottom: 2rem;">
+        You are about to delete student **{{ student.name }}** ({{ student.email_id }}).
+        This action is permanent and cannot be undone. 
+        <br><br>
+        <strong style="color: var(--color-danger);">Database Side-Effects:</strong>
+        {% if student.room %}
+            - Room **{{ student.room }}** in **{{ student.hostel_name }}** available space will increase by 1 slot.
+            - Total students count for **{{ student.hostel_name }}** will decrement by 1.
+        {% else %}
+            - No room allocation updates needed (currently unallocated).
+        {% endif %}
+    </p>
+
+    <form action="{{ url_for('delete_student', student_id=student.student_id) }}" method="POST">
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-danger" style="flex-grow: 1; padding: 0.8rem;">
+                <i class="fa-solid fa-trash-can"></i> Yes, Delete Record
+            </button>
+            <a href="{{ url_for('view_students') }}" class="btn btn-secondary" style="flex-grow: 1; padding: 0.8rem;">
+                Cancel / Back
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+</style>
+{% endblock %}

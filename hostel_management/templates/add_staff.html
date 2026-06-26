@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Staff - HostelHub{% endblock %}
+
+{% block page_heading %}Enroll Staff Member{% endblock %}
+{% block page_subheading %}Add a new worker, warden, or assistant to the system roster.{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 600px; margin: 0 auto;">
+    <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; color: var(--color-secondary);">
+        <i class="fa-solid fa-user-tie"></i> Staff Registration Form
+    </h2>
+    
+    <form action="{{ url_for('add_staff') }}" method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Ramesh Kumar" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="e.g. ramesh@hostel.com" required>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="password">Account Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="contact_number">Contact Number</label>
+                <input type="tel" id="contact_number" name="contact_number" class="form-control" placeholder="10-digit mobile" required>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="designation">Designation</label>
+                <select id="designation" name="designation" class="form-control" required>
+                    <option value="" disabled selected>Select Designation</option>
+                    <option value="Admin">Admin / warden</option>
+                    <option value="Warden">Assistant Warden</option>
+                    <option value="Security">Security Guard</option>
+                    <option value="Maintenance">Maintenance staff</option>
+                    <option value="Housekeeping">Housekeeper</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" class="form-control" required>
+                    <option value="" disabled selected>Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="hostel_name">Assign to Hostel (Optional)</label>
+            <select id="hostel_name" name="hostel_name" class="form-control">
+                <option value="">None / Unassigned (General Staff)</option>
+                {% for hostel in hostels %}
+                    <option value="{{ hostel.hostel_name }}">{{ hostel.hostel_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary" style="flex-grow: 1; background: var(--gradient-brand);">
+                <i class="fa-solid fa-circle-check"></i> Register Staff
+            </button>
+            <a href="{{ url_for('view_staff') }}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Rules & Regulations - HostelHub{% endblock %}
+
+{% block page_heading %}Hostel Rules & Code of Conduct{% endblock %}
+{% block page_subheading %}Please review the regulations to maintain a safe and comfortable environment.{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem;">
+    
+    <!-- Code of Conduct -->
+    <div class="glass-card">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.4rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; color: var(--color-primary);">
+            <i class="fa-solid fa-scale-balanced"></i> Code of Conduct
+        </h2>
+        <ul class="rules-list">
+            <li>
+                <i class="fa-solid fa-circle-chevron-right"></i>
+                <div>
+                    <strong>Curfew Timings:</strong> All students must check-in before 9:00 PM. Late entries are subject to review and require prior permission from the hostel warden.
+                </div>
+            </li>
+            <li>
+                <i class="fa-solid fa-circle-chevron-right"></i>
+                <div>
+                    <strong>Quiet Hours:</strong> Quiet hours must be observed between 10:00 PM and 6:00 AM to facilitate study and sleep.
+                </div>
+            </li>
+            <li>
+                <i class="fa-solid fa-circle-chevron-right"></i>
+                <div>
+                    <strong>Property Safety:</strong> Keep your rooms clean and locked when not present. The management is not responsible for lost personal assets.
+                </div>
+            </li>
+            <li>
+                <i class="fa-solid fa-circle-chevron-right"></i>
+                <div>
+                    <strong>Zero Tolerance Policies:</strong> Smoking, alcohol consumption, drug possession, or ragging inside the hostel grounds will result in immediate expulsion and disciplinary action.
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Visitors Policy -->
+    <div class="glass-card">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.4rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; color: var(--color-secondary);">
+            <i class="fa-solid fa-users"></i> Visitors & Guest Policy
+        </h2>
+        <ul class="rules-list">
+            <li>
+                <i class="fa-solid fa-circle-chevron-right"></i>
+                <div>
+                    <strong>Registration:</strong> All visitors must register at the reception with check-in time and check-out time tracked.
+                </div>
+            </li>
+            <li>
+                <i class="fa-solid fa-circle-chevron-right"></i>
+                <div>
+                    <strong>Visiting Hours:</strong> Visitors are permitted inside designated reception areas only between 9:00 AM and 6:00 PM. No visitor is allowed inside hosteler rooms.
+                </div>
+            </li>
+            <li>
+                <i class="fa-solid fa-circle-chevron-right"></i>
+                <div>
+                    <strong>Overnight Guests:</strong> Overnight stays for outsiders or family members inside student rooms are strictly prohibited.
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

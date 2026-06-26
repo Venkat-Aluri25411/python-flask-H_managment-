@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Maintenance Complaints - HostelHub{% endblock %}
+
+{% block page_heading %}Maintenance & Repair Requests{% endblock %}
+{% block page_subheading %}Review and update repair requests submitted by student residents.{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+    <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600;">
+            <i class="fa-solid fa-list-check" style="color: var(--color-primary);"></i> Complaints Log
+        </h2>
+        <span style="font-size: 0.9rem; color: var(--text-secondary);">
+            Showing {{ requests|length }} logged request(s)
+        </span>
+    </div>
+
+    {% if requests %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Req ID</th>
+                        <th>Student</th>
+                        <th>Hostel & Room</th>
+                        <th>Description</th>
+                        <th>Logged Date</th>
+                        <th>Current Status</th>
+                        <th>Modify Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                        <tr>
+                            <td>#REQ{{ req.request_id }}</td>
+                            <td style="font-weight: 600;">{{ req.student_name }}</td>
+                            <td>
+                                <span style="font-weight: 500;">{{ req.hostel_name }}</span>
+                                <span style="color: var(--text-muted);">/</span>
+                                <span style="font-weight: 600; color: var(--color-secondary);">{{ req.room_number }}</span>
+                            </td>
+                            <td style="max-width: 250px; white-space: pre-line; font-size: 0.9rem; color: var(--text-secondary);">
+                                {{ req.description }}
+                            </td>
+                            <td>{{ req.request_date }}</td>
+                            <td>
+                                {% if req.status == 'Pending' %}
+                                    <span class="badge badge-warning">Pending</span>
+                                {% elif req.status == 'In Progress' %}
+                                    <span class="badge badge-info">In Progress</span>
+                                {% elif req.status == 'Resolved' %}
+                                    <span class="badge badge-success">Resolved</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form action="{{ url_for('update_complaint_status', request_id=req.request_id) }}" method="POST" style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <select name="status" class="form-control" style="padding: 0.35rem 0.5rem; font-size: 0.85rem; width: auto; min-width: 120px;">
+                                        <option value="Pending" {% if req.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                        <option value="In Progress" {% if req.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                        <option value="Resolved" {% if req.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-secondary btn-sm" title="Save Status">
+                                        <i class="fa-solid fa-floppy-disk"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="text-align: center; color: var(--text-muted); padding: 4rem 1rem;">
+            <i class="fa-solid fa-circle-check" style="font-size: 3rem; margin-bottom: 1.5rem; opacity: 0.5; color: var(--color-success);"></i>
+            <p>No maintenance requests logged. All facilities are working perfectly!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

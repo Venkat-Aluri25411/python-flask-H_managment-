@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ hostel.hostel_name }} Details - HostelHub{% endblock %}
+
+{% block page_heading %}{{ hostel.hostel_name }} Details{% endblock %}
+{% block page_subheading %}General roster and accommodations in {{ hostel.hostel_name }}.{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 2rem;">
+    <!-- Stats Row -->
+    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+        <div class="glass-card" style="padding: 1.5rem;">
+            <div class="stat-header">Total Students Present</div>
+            <div class="stat-value">{{ hostel.total_students_present }}</div>
+        </div>
+        <div class="glass-card" style="padding: 1.5rem;">
+            <div class="stat-header">Total Rooms</div>
+            <div class="stat-value">{{ rooms|length }}</div>
+        </div>
+        <div class="glass-card" style="padding: 1.5rem;">
+            <div class="stat-header">Full Rooms</div>
+            <div class="stat-value">{{ full_rooms_count }}</div>
+        </div>
+    </div>
+
+    <!-- Residing Students List -->
+    <div class="glass-card">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600; margin-bottom: 1.25rem;"><i class="fa-solid fa-users"></i> Residents Roster</h2>
+        
+        {% if students %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Room Number</th>
+                            <th>Contact</th>
+                            <th>Fee Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                            <tr>
+                                <td>#{{ student.student_id }}</td>
+                                <td style="font-weight: 600;">{{ student.name }}</td>
+                                <td>{{ student.email_id }}</td>
+                                <td style="font-weight: 700; color: var(--color-secondary);">Room {{ student.room }}</td>
+                                <td>{{ student.contact_number }}</td>
+                                <td>
+                                    {% if student.fee_status == 'Paid' %}
+                                        <span class="badge badge-success">Paid</span>
+                                    {% else %}
+                                        <span class="badge badge-danger">Unpaid</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; color: var(--text-muted); padding: 3rem 1rem;">
+                <i class="fa-solid fa-people-group" style="font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                <p>No students are currently allocated to this hostel.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

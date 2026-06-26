@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Leaves - HostelHub{% endblock %}
+
+{% block page_heading %}Student Leave Requests{% endblock %}
+{% block page_subheading %}Review, track, and update status of student departure and returns.{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+    <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600;">
+            <i class="fa-solid fa-list-check" style="color: var(--color-primary);"></i> Leaves Roster
+        </h2>
+        <span style="font-size: 0.9rem; color: var(--text-secondary);">
+            Showing {{ leaves|length }} request(s)
+        </span>
+    </div>
+
+    {% if leaves %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Leave ID</th>
+                        <th>Student Name</th>
+                        <th>Room & Hostel</th>
+                        <th>Departure</th>
+                        <th>Return Date</th>
+                        <th>Reason</th>
+                        <th>Current Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leave in leaves %}
+                        <tr>
+                            <td>#LV{{ leave.leave_id }}</td>
+                            <td style="font-weight: 600;">{{ leave.student_name }}</td>
+                            <td>
+                                {% if leave.room %}
+                                    <span style="font-weight: 500;">{{ leave.hostel_name }}</span>
+                                    <span style="color: var(--text-muted);">/</span>
+                                    <span style="font-weight: 600; color: var(--color-secondary);">{{ leave.room }}</span>
+                                {% else %}
+                                    <span style="color: var(--text-muted); font-style: italic;">Unallocated</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ leave.start_date }}</td>
+                            <td>{{ leave.return_date }}</td>
+                            <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ leave.reason }}">
+                                {{ leave.reason }}
+                            </td>
+                            <td>
+                                {% if leave.status == 'Pending' %}
+                                    <span class="badge badge-warning">Pending</span>
+                                {% elif leave.status == 'On Leave' %}
+                                    <span class="badge badge-info">On Leave</span>
+                                {% elif leave.status == 'Returned' %}
+                                    <span class="badge badge-success">Returned</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form action="{{ url_for('update_leave_status', leave_id=leave.leave_id) }}" method="POST" style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <select name="status" class="form-control" style="padding: 0.35rem 0.5rem; font-size: 0.85rem; width: auto; min-width: 120px;">
+                                        <option value="Pending" {% if leave.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                        <option value="On Leave" {% if leave.status == 'On Leave' %}selected{% endif %}>On Leave</option>
+                                        <option value="Returned" {% if leave.status == 'Returned' %}selected{% endif %}>Returned</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-secondary btn-sm" title="Save Status">
+                                        <i class="fa-solid fa-floppy-disk"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="text-align: center; color: var(--text-muted); padding: 4rem 1rem;">
+            <i class="fa-solid fa-plane-departure" style="font-size: 3rem; margin-bottom: 1.5rem; opacity: 0.5; color: var(--color-primary);"></i>
+            <p>No student leave requests registered.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

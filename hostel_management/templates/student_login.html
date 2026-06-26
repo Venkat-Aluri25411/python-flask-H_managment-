@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Login - HostelHub{% endblock %}
+
+{% block main_body %}
+<div class="auth-wrapper">
+    <div class="glass-card" style="width: 100%; max-width: 420px;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <i class="fa-solid fa-graduation-cap" style="font-size: 2.5rem; color: var(--color-primary); margin-bottom: 1rem;"></i>
+            <h2 style="font-family: var(--font-outfit); font-weight: 700; font-size: 1.8rem; margin-bottom: 0.25rem;">Student Login</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">Log in to manage your room and requests</p>
+        </div>
+        
+        <form action="{{ url_for('student_login') }}" method="POST">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="enter your registered email" required autocomplete="email">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; padding: 0.85rem;">
+                <i class="fa-solid fa-right-to-bracket"></i> Sign In
+            </button>
+        </form>
+        
+        <div style="margin-top: 1.5rem; text-align: center;">
+            <a href="{{ url_for('welcome') }}" style="color: var(--text-secondary); font-size: 0.88rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: var(--transition-fast);">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

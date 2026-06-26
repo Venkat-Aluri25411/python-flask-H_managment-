@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Notices - HostelHub{% endblock %}
+
+{% block page_heading %}Bulletin & Announcement Board{% endblock %}
+{% block page_subheading %}Post circulars and manage active bulletins for residents.{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 320px 1fr; gap: 2rem; align-items: start;">
+    
+    <!-- Post New Bulletin -->
+    <div class="glass-card">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; color: var(--color-primary);">
+            <i class="fa-solid fa-bullhorn"></i> Post Notice
+        </h2>
+        <form action="{{ url_for('manage_notices') }}" method="POST">
+            <div class="form-group">
+                <label for="title">Notice Title</label>
+                <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Curfew Extension" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="message">Detailed Announcement</label>
+                <textarea id="message" name="message" rows="6" class="form-control" placeholder="Write notice content here..." required></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <i class="fa-solid fa-paper-plane"></i> Publish Bulletin
+            </button>
+        </form>
+    </div>
+    
+    <!-- Active Notices List -->
+    <div class="glass-card">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; color: var(--color-secondary);">
+            <i class="fa-solid fa-envelopes-bulk"></i> Published Circulars
+        </h2>
+
+        {% if notices %}
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                {% for notice in notices %}
+                    <div style="padding: 1.25rem; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-light); border-radius: var(--radius-md); position: relative;">
+                        <!-- Notice Meta -->
+                        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                            <span><i class="fa-solid fa-user-tie"></i> Posted By: {{ notice.posted_by }}</span>
+                            <span><i class="fa-solid fa-clock"></i> {{ notice.posted_date.strftime('%Y-%m-%d %H:%M') if notice.posted_date else 'N/A' }}</span>
+                        </div>
+                        
+                        <h3 style="font-family: var(--font-outfit); font-size: 1.15rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-primary); padding-right: 3rem;">
+                            {{ notice.title }}
+                        </h3>
+                        
+                        <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; margin-bottom: 1rem;">
+                            {{ notice.message }}
+                        </p>
+                        
+                        <!-- Soft Delete Button -->
+                        <form action="{{ url_for('delete_notice', notice_id=notice.notice_id) }}" method="POST" style="position: absolute; top: 1.25rem; right: 1.25rem;">
+                            <button type="submit" class="btn btn-danger btn-sm" style="padding: 0.35rem 0.5rem; background: rgba(239, 68, 68, 0.1); color: var(--color-danger); border: 1px solid rgba(239, 68, 68, 0.2);" title="Soft Delete notice">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; color: var(--text-muted); padding: 4rem 1rem;">
+                <i class="fa-solid fa-envelope-open-text" style="font-size: 3rem; margin-bottom: 1.5rem; opacity: 0.5;"></i>
+                <p>No announcements currently posted.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

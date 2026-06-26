@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hostel Management System{% endblock %}</title>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Floating Toast Alerts -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category if category != 'error' else 'error' }}">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                {% if category == 'success' %}
+                  <i class="fa-solid fa-circle-check" style="color: var(--color-success);"></i>
+                {% else %}
+                  <i class="fa-solid fa-triangle-exclamation" style="color: var(--color-danger);"></i>
+                {% endif %}
+                <span>{{ message }}</span>
+              </div>
+              <button class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+        <script>
+            // Auto close alerts after 5 seconds
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    alert.style.opacity = '0';
+                    alert.style.transition = 'opacity 0.5s ease';
+                    setTimeout(() => alert.remove(), 500);
+                });
+            }, 5000);
+        </script>
+      {% endif %}
+    {% endwith %}
+
+    {% if session.get('admin_logged_in') or session.get('student_logged_in') %}
+    <!-- Dashboard Shell -->
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-hotel sidebar-logo" style="font-size: 1.5rem;"></i>
+                <span class="sidebar-logo">HostelHub</span>
+            </div>
+            
+            <ul class="sidebar-menu">
+                {% if session.get('admin_logged_in') %}
+                    <!-- Admin Navigation -->
+                    <li class="sidebar-item {% if active_page == 'admin_dashboard' %}active{% endif %}">
+                        <a href="{{ url_for('admin_dashboard') }}"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'manage_students' %}active{% endif %}">
+                        <a href="{{ url_for('view_students') }}"><i class="fa-solid fa-user-graduate"></i> Students</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'manage_staff' %}active{% endif %}">
+                        <a href="{{ url_for('view_staff') }}"><i class="fa-solid fa-user-tie"></i> Staff Details</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'manage_rooms' %}active{% endif %}">
+                        <a href="{{ url_for('manage_rooms') }}"><i class="fa-solid fa-door-open"></i> Rooms & Hostels</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'complaints' %}active{% endif %}">
+                        <a href="{{ url_for('complaints') }}"><i class="fa-solid fa-wrench"></i> Maintenance</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'manage_leaves' %}active{% endif %}">
+                        <a href="{{ url_for('manage_leaves') }}"><i class="fa-solid fa-calendar-minus"></i> Leave Requests</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'fee_management' %}active{% endif %}">
+                        <a href="{{ url_for('fee_management') }}"><i class="fa-solid fa-file-invoice-dollar"></i> Fee Management</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'view_payments' %}active{% endif %}">
+                        <a href="{{ url_for('view_payments') }}"><i class="fa-solid fa-receipt"></i> Payments History</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'visitor_tracking' %}active{% endif %}">
+                        <a href="{{ url_for('visitor_tracking') }}"><i class="fa-solid fa-people-arrows"></i> Visitors Log</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'manage_notices' %}active{% endif %}">
+                        <a href="{{ url_for('manage_notices') }}"><i class="fa-solid fa-bullhorn"></i> Bulletins & Notices</a>
+                    </li>
+                {% elif session.get('student_logged_in') %}
+                    <!-- Student Navigation -->
+                    <li class="sidebar-item {% if active_page == 'student_dashboard' %}active{% endif %}">
+                        <a href="{{ url_for('student_dashboard') }}"><i class="fa-solid fa-gauge"></i> My Dashboard</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'room_allocation' %}active{% endif %}">
+                        <a href="{{ url_for('room_allocation') }}"><i class="fa-solid fa-bed"></i> Room Allocation</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'apply_leave' %}active{% endif %}">
+                        <a href="{{ url_for('apply_leave') }}"><i class="fa-solid fa-plane-departure"></i> Apply Leave</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'maintenance_request' %}active{% endif %}">
+                        <a href="{{ url_for('maintenance_request') }}"><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'fee_status' %}active{% endif %}">
+                        <a href="{{ url_for('fee_status') }}"><i class="fa-solid fa-credit-card"></i> Fee Status</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'notices' %}active{% endif %}">
+                        <a href="{{ url_for('notices') }}"><i class="fa-solid fa-envelope-open-text"></i> Notice Board</a>
+                    </li>
+                    <li class="sidebar-item {% if active_page == 'rules' %}active{% endif %}">
+                        <a href="{{ url_for('rules') }}"><i class="fa-solid fa-scale-balanced"></i> Hostel Rules</a>
+                    </li>
+                {% endif %}
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        {% if session.get('admin_logged_in') %}
+                            A
+                        {% else %}
+                            S
+                        {% endif %}
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name">
+                            {% if session.get('admin_logged_in') %}
+                                {{ session.get('admin_name') }}
+                            {% else %}
+                                {{ session.get('student_name') }}
+                            {% endif %}
+                        </div>
+                        <div class="user-role">
+                            {% if session.get('admin_logged_in') %}
+                                Staff User
+                            {% else %}
+                                Student User
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm" style="width: 100%; border-radius: var(--radius-md);">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>{% block page_heading %}{% endblock %}</h1>
+                    <p>{% block page_subheading %}{% endblock %}</p>
+                </div>
+                {% block top_bar_actions %}{% endblock %}
+            </header>
+            
+            <!-- Dynamic Content -->
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% else %}
+        <!-- Simple Shell for Unauthenticated Pages (Welcome, Login) -->
+        {% block main_body %}{% endblock %}
+    {% endif %}
+
+</body>
+</html>

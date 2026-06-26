@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Staff Directory - HostelHub{% endblock %}
+
+{% block page_heading %}Staff Directory{% endblock %}
+{% block page_subheading %}Displaying active wardens, helpers, security, and administrative personnel.{% endblock %}
+
+{% block top_bar_actions %}
+<a href="{{ url_for('add_staff') }}" class="btn btn-primary">
+    <i class="fa-solid fa-user-plus"></i> Add Staff Member
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+    <!-- Action / Filter Header -->
+    <div class="action-header">
+        <form action="{{ url_for('view_staff') }}" method="GET" style="display: flex; gap: 0.75rem; width: 100%; max-width: 500px;">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" name="search" class="form-control" placeholder="Search by name, email, designation..." value="{{ search_query }}">
+            </div>
+            <button type="submit" class="btn btn-secondary">
+                Search
+            </button>
+            {% if search_query %}
+                <a href="{{ url_for('view_staff') }}" class="btn btn-secondary" title="Clear Search">
+                    <i class="fa-solid fa-xmark"></i>
+                </a>
+            {% endif %}
+        </form>
+        
+        <div style="font-size: 0.9rem; color: var(--text-secondary);">
+            Found <strong>{{ total_records }}</strong> staff member(s)
+        </div>
+    </div>
+
+    <!-- Staff Table -->
+    {% if staff_list %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th>Designation</th>
+                        <th>Assigned Hostel</th>
+                        <th>Gender</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for staff in staff_list %}
+                        <tr>
+                            <td>#ST{{ staff.staff_id }}</td>
+                            <td style="font-weight: 600;">{{ staff.name }}</td>
+                            <td>{{ staff.email_id }}</td>
+                            <td>{{ staff.contact_number }}</td>
+                            <td>
+                                <span class="badge {% if staff.designation == 'Admin' %}badge-success{% else %}badge-info{% endif %}">
+                                    {{ staff.designation }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if staff.hostel_name %}
+                                    <span style="font-weight: 600; color: var(--color-primary);">{{ staff.hostel_name }}</span>
+                                {% else %}
+                                    <span style="color: var(--text-muted); font-style: italic;">All / General</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ staff.gender }}</td>
+                            <td>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <a href="{{ url_for('edit_staff', staff_id=staff.staff_id) }}" class="btn btn-secondary btn-sm" title="Edit Staff Details">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </a>
+                                    <a href="{{ url_for('delete_staff', staff_id=staff.staff_id) }}" class="btn btn-danger btn-sm" title="Delete Staff Account">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Section -->
+        {% if total_pages > 1 %}
+            <div class="pagination">
+                <div class="pagination-info">
+                    Showing page {{ current_page }} of {{ total_pages }}
+                </div>
+                
+                <div class="pagination-buttons">
+                    {% if current_page > 1 %}
+                        <a href="{{ url_for('view_staff', page=current_page-1, search=search_query) }}" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-angle-left"></i> Previous
+                        </a>
+                    {% endif %}
+                    
+                    {% if current_page < total_pages %}
+                        <a href="{{ url_for('view_staff', page=current_page+1, search=search_query) }}" class="btn btn-secondary btn-sm">
+                            Next <i class="fa-solid fa-angle-right"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <div style="text-align: center; color: var(--text-muted); padding: 4rem 1rem;">
+            <i class="fa-solid fa-folder-open" style="font-size: 3rem; margin-bottom: 1.5rem; opacity: 0.5;"></i>
+            <p>No staff records match your query.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

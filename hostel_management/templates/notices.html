@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Notice Board - HostelHub{% endblock %}
+
+{% block page_heading %}Notice Board & Bulletins{% endblock %}
+{% block page_subheading %}Stay updated with the latest circulars from the warden and administration.{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    {% if notices %}
+        <div class="notice-list">
+            {% for notice in notices %}
+                <div class="glass-card notice-item">
+                    <div class="notice-meta">
+                        <span><i class="fa-solid fa-user-shield"></i> Posted By: {{ notice.posted_by }}</span>
+                        <span><i class="fa-solid fa-clock"></i> {{ notice.posted_date.strftime('%Y-%m-%d %H:%M') if notice.posted_date else 'Date unavailable' }}</span>
+                    </div>
+                    <h3 class="notice-title">{{ notice.title }}</h3>
+                    <div class="notice-body">
+                        {{ notice.message }}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="glass-card" style="text-align: center; color: var(--text-muted); padding: 4rem 2rem;">
+            <i class="fa-solid fa-envelope-open-text" style="font-size: 3rem; margin-bottom: 1.5rem; opacity: 0.5; color: var(--color-primary);"></i>
+            <h3 style="font-family: var(--font-outfit); color: var(--text-primary); margin-bottom: 0.5rem;">Notice Board is Empty</h3>
+            <p>Check back later for any new notices or updates from the management.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

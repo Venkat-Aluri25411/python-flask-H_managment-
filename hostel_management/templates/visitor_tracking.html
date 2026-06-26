@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Visitor Tracking - HostelHub{% endblock %}
+
+{% block page_heading %}Visitor Logs & Tracking{% endblock %}
+{% block page_subheading %}Log student visitors, record entry purposes, and manage exit timestamps.{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 320px 1fr; gap: 2rem; align-items: start;">
+    
+    <!-- Log New Visitor Form -->
+    <div class="glass-card">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; color: var(--color-primary);">
+            <i class="fa-solid fa-user-plus"></i> Visitor Entry
+        </h2>
+        <form action="{{ url_for('visitor_tracking') }}" method="POST">
+            <input type="hidden" name="action" value="check_in">
+            
+            <div class="form-group">
+                <label for="visitor_name">Visitor Full Name</label>
+                <input type="text" id="visitor_name" name="visitor_name" class="form-control" placeholder="e.g. Anil Sharma" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="student_id">Visiting Student (Select)</label>
+                <select id="student_id" name="student_id" class="form-control" required>
+                    <option value="" disabled selected>Select Residing Student</option>
+                    {% for student in students %}
+                        <option value="{{ student.student_id }}">
+                            {{ student.name }} (#{{ student.student_id }}) {% if student.room %}- {{ student.room }}{% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="contact_number">Visitor Contact Number</label>
+                <input type="tel" id="contact_number" name="contact_number" class="form-control" placeholder="10-digit mobile" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="purpose">Purpose of Visit</label>
+                <input type="text" id="purpose" name="purpose" class="form-control" placeholder="e.g. Parents visit, delivery" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <i class="fa-solid fa-circle-check"></i> Record Entry Check-In
+            </button>
+        </form>
+    </div>
+    
+    <!-- Active and Past Visitors Directory -->
+    <div class="glass-card">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; color: var(--color-secondary);">
+            <i class="fa-solid fa-list-ul"></i> Visitor Log History
+        </h2>
+        
+        <!-- Filters -->
+        <div class="action-header" style="margin-bottom: 1rem;">
+            <form action="{{ url_for('visitor_tracking') }}" method="GET" style="display: flex; gap: 0.5rem; width: 100%; max-width: 400px;">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" name="search" class="form-control" placeholder="Search visitor or student..." value="{{ search_query }}">
+                </div>
+                <button type="submit" class="btn btn-secondary">Filter</button>
+                {% if search_query %}
+                    <a href="{{ url_for('visitor_tracking') }}" class="btn btn-secondary"><i class="fa-solid fa-xmark"></i></a>
+                {% endif %}
+            </form>
+            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                {{ total_records }} total visitor logs
+            </div>
+        </div>
+
+        {% if visitors %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Visitor</th>
+                            <th>Visits Student</th>
+                            <th>Contact</th>
+                            <th>In Time</th>
+                            <th>Out Time</th>
+                            <th>Purpose</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in visitors %}
+                            <tr>
+                                <td style="font-weight: 600;">{{ v.visitor_name }}</td>
+                                <td>{{ v.student_name }} <span style="font-size: 0.8rem; color: var(--text-muted);">#{{ v.student_id }}</span></td>
+                                <td>{{ v.contact_number }}</td>
+                                <td style="font-size: 0.85rem;">{{ v.check_in_time.strftime('%Y-%m-%d %H:%M') if v.check_in_time else 'N/A' }}</td>
+                                <td style="font-size: 0.85rem;">
+                                    {% if v.check_out_time %}
+                                        {{ v.check_out_time.strftime('%Y-%m-%d %H:%M') }}
+                                    {% else %}
+                                        <span class="badge badge-warning">Checked In</span>
+                                    {% endif %}
+                                </td>
+                                <td style="font-size: 0.9rem; color: var(--text-secondary);">{{ v.purpose }}</td>
+                                <td>
+                                    {% if not v.check_out_time %}
+                                        <form action="{{ url_for('visitor_checkout', visitor_id=v.visitor_id) }}" method="POST">
+                                            <button type="submit" class="btn btn-secondary btn-sm" style="padding: 0.35rem 0.6rem; border-color: var(--color-warning); color: var(--color-warning);">
+                                                <i class="fa-solid fa-arrow-right-from-bracket"></i> Check Out
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="badge badge-success">Departed</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if total_pages > 1 %}
+                <div class="pagination">
+                    <div class="pagination-info">Showing page {{ current_page }} of {{ total_pages }}</div>
+                    <div class="pagination-buttons">
+                        {% if current_page > 1 %}
+                            <a href="{{ url_for('visitor_tracking', page=current_page-1, search=search_query) }}" class="btn btn-secondary btn-sm">Previous</a>
+                        {% endif %}
+                        {% if current_page < total_pages %}
+                            <a href="{{ url_for('visitor_tracking', page=current_page+1, search=search_query) }}" class="btn btn-secondary btn-sm">Next</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        {% else %}
+            <div style="text-align: center; color: var(--text-muted); padding: 4rem 1rem;">
+                <i class="fa-solid fa-users-slash" style="font-size: 3rem; margin-bottom: 1.5rem; opacity: 0.5;"></i>
+                <p>No visitor logs match your search.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

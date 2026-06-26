@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Students - HostelHub{% endblock %}
+
+{% block page_heading %}Student Management Hub{% endblock %}
+{% block page_subheading %}Add, modify, delete, and view student directory profiles.{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+    <!-- Add Student Card -->
+    <a href="{{ url_for('add_student') }}" class="welcome-card-link">
+        <div class="glass-card welcome-card">
+            <i class="fa-solid fa-user-plus" style="color: var(--color-primary);"></i>
+            <h3>Register New Student</h3>
+            <p>Manually enroll a student into the system. Note: Self-registration is disabled.</p>
+        </div>
+    </a>
+    
+    <!-- View Students Card -->
+    <a href="{{ url_for('view_students') }}" class="welcome-card-link">
+        <div class="glass-card welcome-card">
+            <i class="fa-solid fa-address-book" style="color: var(--color-secondary);"></i>
+            <h3>Student Directory</h3>
+            <p>Search, filter, paginate, edit profiles, and manage hostel room allocations.</p>
+        </div>
+    </a>
+
+    <!-- Fee Management Card -->
+    <a href="{{ url_for('fee_management') }}" class="welcome-card-link">
+        <div class="glass-card welcome-card">
+            <i class="fa-solid fa-credit-card" style="color: var(--color-success);"></i>
+            <h3>Fee Clearance</h3>
+            <p>Track paid/unpaid accounts, credit payments, and view transaction records.</p>
+        </div>
+    </a>
+</div>
+{% endblock %}

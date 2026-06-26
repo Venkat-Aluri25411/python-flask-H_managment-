@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Fee Management - HostelHub{% endblock %}
+
+{% block page_heading %}Fee & Billing Management{% endblock %}
+{% block page_subheading %}Review student payment statuses and record new transactions.{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+    <!-- Header -->
+    <div class="action-header">
+        <form action="{{ url_for('fee_management') }}" method="GET" style="display: flex; gap: 0.75rem; width: 100%; max-width: 500px;">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" name="search" class="form-control" placeholder="Search student name or email..." value="{{ search_query }}">
+            </div>
+            <button type="submit" class="btn btn-secondary">
+                Filter
+            </button>
+            {% if search_query %}
+                <a href="{{ url_for('fee_management') }}" class="btn btn-secondary">
+                    <i class="fa-solid fa-xmark"></i>
+                </a>
+            {% endif %}
+        </form>
+        
+        <div style="font-size: 0.9rem; color: var(--text-secondary);">
+            Found <strong>{{ total_records }}</strong> student(s)
+        </div>
+    </div>
+
+    <!-- Student Fees List -->
+    {% if students %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Hostel & Room</th>
+                        <th>Current Status</th>
+                        <th>Toggle / Record Payment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                        <tr>
+                            <td>#{{ student.student_id }}</td>
+                            <td style="font-weight: 600;">{{ student.name }}</td>
+                            <td>{{ student.email_id }}</td>
+                            <td>
+                                {% if student.room %}
+                                    {{ student.hostel_name }} / {{ student.room }}
+                                {% else %}
+                                    <span style="color: var(--text-muted); font-style: italic;">Unallocated</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if student.fee_status == 'Paid' %}
+                                    <span class="badge badge-success">PAID</span>
+                                {% else %}
+                                    <span class="badge badge-danger">UNPAID</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if student.fee_status == 'Unpaid' %}
+                                    <form action="{{ url_for('update_fee_status', student_id=student.student_id) }}" method="POST" style="display: flex; gap: 0.5rem; align-items: center;">
+                                        <input type="hidden" name="action" value="mark_paid">
+                                        <div style="position: relative; max-width: 130px;">
+                                            <span style="position: absolute; left: 0.5rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.85rem;">&#8377;</span>
+                                            <input type="number" name="amount" class="form-control" style="padding: 0.35rem 0.5rem 0.35rem 1.25rem; font-size: 0.85rem;" placeholder="Amount" value="45000" min="1" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary btn-sm" style="padding: 0.4rem 0.75rem; background: var(--color-success);">
+                                            <i class="fa-solid fa-circle-check"></i> Mark Paid
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <form action="{{ url_for('update_fee_status', student_id=student.student_id) }}" method="POST" style="display: inline-block;">
+                                        <input type="hidden" name="action" value="mark_unpaid">
+                                        <button type="submit" class="btn btn-danger btn-sm" style="padding: 0.4rem 0.75rem;">
+                                            <i class="fa-solid fa-rotate-left"></i> Mark Unpaid
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Section -->
+        {% if total_pages > 1 %}
+            <div class="pagination">
+                <div class="pagination-info">
+                    Showing page {{ current_page }} of {{ total_pages }}
+                </div>
+                
+                <div class="pagination-buttons">
+                    {% if current_page > 1 %}
+                        <a href="{{ url_for('fee_management', page=current_page-1, search=search_query) }}" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-angle-left"></i> Previous
+                        </a>
+                    {% endif %}
+                    
+                    {% if current_page < total_pages %}
+                        <a href="{{ url_for('fee_management', page=current_page+1, search=search_query) }}" class="btn btn-secondary btn-sm">
+                            Next <i class="fa-solid fa-angle-right"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <div style="text-align: center; color: var(--text-muted); padding: 4rem 1rem;">
+            <i class="fa-solid fa-circle-exclamation" style="font-size: 3rem; margin-bottom: 1.5rem; opacity: 0.5;"></i>
+            <p>No student records found matching your query.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

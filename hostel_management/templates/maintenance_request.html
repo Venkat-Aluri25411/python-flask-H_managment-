@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Maintenance - HostelHub{% endblock %}
+
+{% block page_heading %}Maintenance & Complaints{% endblock %}
+{% block page_subheading %}Report facility issues and track repair status.{% endblock %}
+
+{% block content %}
+{% if not student.room %}
+    <div class="glass-card" style="max-width: 600px; margin: 0 auto; text-align: center; padding: 3rem 2rem;">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size: 3rem; color: var(--color-warning); margin-bottom: 1.5rem;"></i>
+        <h3 style="font-family: var(--font-outfit); font-size: 1.3rem; margin-bottom: 0.5rem;">Room Allocation Required</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+            You must be allocated a room before you can submit maintenance requests.
+        </p>
+        <a href="{{ url_for('room_allocation') }}" class="btn btn-primary">Allocate Room</a>
+    </div>
+{% else %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; align-items: start;">
+    
+    <!-- Submit Request -->
+    <div class="glass-card">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-screwdriver-wrench" style="color: var(--color-primary);"></i> Report an Issue
+        </h2>
+        <form action="{{ url_for('maintenance_request') }}" method="POST">
+            <div class="form-group">
+                <label>Assigned Room</label>
+                <input type="text" class="form-control" value="{{ student.hostel_name }} - {{ student.room }}" disabled>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Issue Description</label>
+                <textarea id="description" name="description" rows="4" class="form-control" placeholder="Describe the issue (e.g. leaking tap, fused bulb, fan not working)" required></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <i class="fa-solid fa-paper-plane"></i> File Complaint
+            </button>
+        </form>
+    </div>
+    
+    <!-- Request History -->
+    <div class="glass-card">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-clock-rotate-left" style="color: var(--color-info);"></i> Logged Requests
+        </h2>
+        
+        {% if requests %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                            <tr>
+                                <td style="max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    {{ req.description }}
+                                </td>
+                                <td>{{ req.request_date }}</td>
+                                <td>
+                                    {% if req.status == 'Pending' %}
+                                        <span class="badge badge-warning">Pending</span>
+                                    {% elif req.status == 'In Progress' %}
+                                        <span class="badge badge-info">In Progress</span>
+                                    {% elif req.status == 'Resolved' %}
+                                        <span class="badge badge-success">Resolved</span>
+                                    {% else %}
+                                        <span class="badge badge-success">{{ req.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; color: var(--text-muted); padding: 3rem 1rem;">
+                <i class="fa-solid fa-clipboard-list" style="font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                <p>No maintenance requests logged yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

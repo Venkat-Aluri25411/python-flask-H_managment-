@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Apply Leave - HostelHub{% endblock %}
+
+{% block page_heading %}Student Leave Application{% endblock %}
+{% block page_subheading %}Submit leave requests and monitor status history.{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; align-items: start;">
+    
+    <!-- Apply Leave Form -->
+    <div class="glass-card">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-file-pen" style="color: var(--color-primary);"></i> New Leave Request
+        </h2>
+        <form action="{{ url_for('apply_leave') }}" method="POST">
+            <div class="form-group">
+                <label for="start_date">Departure Date</label>
+                <input type="date" id="start_date" name="start_date" class="form-control" required min="{{ current_date }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="return_date">Return Date</label>
+                <input type="date" id="return_date" name="return_date" class="form-control" required min="{{ current_date }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="reason">Reason for Leave</label>
+                <textarea id="reason" name="reason" rows="4" class="form-control" placeholder="Explain the purpose of your leave request" required></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <i class="fa-solid fa-paper-plane"></i> Submit Request
+            </button>
+        </form>
+    </div>
+    
+    <!-- Leave History -->
+    <div class="glass-card">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-history" style="color: var(--color-info);"></i> Leave History
+        </h2>
+        
+        {% if leaves %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Departure</th>
+                            <th>Return</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for leave in leaves %}
+                            <tr>
+                                <td>{{ leave.start_date }}</td>
+                                <td>{{ leave.return_date }}</td>
+                                <td>
+                                    {% if leave.status == 'Pending' %}
+                                        <span class="badge badge-warning">Pending</span>
+                                    {% elif leave.status == 'On Leave' %}
+                                        <span class="badge badge-info">On Leave</span>
+                                    {% elif leave.status == 'Returned' %}
+                                        <span class="badge badge-success">Returned</span>
+                                    {% else %}
+                                        <span class="badge badge-success">{{ leave.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; color: var(--text-muted); padding: 3rem 1rem;">
+                <i class="fa-solid fa-calendar-minus" style="font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                <p>No leave requests found.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Rooms - HostelHub{% endblock %}
+
+{% block page_heading %}Rooms & Hostels Directory{% endblock %}
+{% block page_subheading %}Track occupancy, capacity, and available spaces room-by-room.{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 2.5rem;">
+    <!-- Hostels Summary -->
+    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+        {% for hostel in hostels %}
+            <div class="glass-card" style="padding: 1.5rem; text-align: center;">
+                <h3 style="font-family: var(--font-outfit); font-size: 1.15rem; color: var(--color-primary); margin-bottom: 0.5rem;">{{ hostel.hostel_name }}</h3>
+                <div style="font-size: 1.8rem; font-weight: 700; margin-bottom: 0.25rem;">{{ hostel.total_students_present }}</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Students Present</div>
+                
+                <a href="{{ url_for('hostel_details', hostel_name=hostel.hostel_name) }}" class="btn btn-secondary btn-sm" style="margin-top: 1rem; width: 100%;">
+                    View Details
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Rooms Lists grouped by Hostel -->
+    {% for hostel_name, room_list in rooms_by_hostel.items() %}
+        <div class="glass-card">
+            <h2 style="font-family: var(--font-outfit); font-size: 1.4rem; font-weight: 600; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between;">
+                <span><i class="fa-solid fa-hotel" style="color: var(--color-secondary);"></i> {{ hostel_name }} Rooms List</span>
+                <span style="font-size: 0.85rem; font-weight: 500; color: var(--text-secondary);">
+                    {{ room_list|length }} Room(s) Seeded
+                </span>
+            </h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Room Number</th>
+                            <th>Total Capacity</th>
+                            <th>Available Slots</th>
+                            <th>Occupied Slots</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rm in room_list %}
+                            <tr>
+                                <td style="font-weight: 700; color: var(--text-primary);">Room {{ rm.room_number }}</td>
+                                <td>{{ rm.capacity }} Students</td>
+                                <td>{{ rm.available_space }} Slots</td>
+                                <td>{{ rm.capacity - rm.available_space }} Occupied</td>
+                                <td>
+                                    {% if rm.available_space <= 0 %}
+                                        <span class="badge badge-danger">Full</span>
+                                    {% else %}
+                                        <span class="badge badge-success">Available</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

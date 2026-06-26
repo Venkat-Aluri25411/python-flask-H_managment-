@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Staff - HostelHub{% endblock %}
+
+{% block page_heading %}Edit Staff Member Profile{% endblock %}
+{% block page_subheading %}Modify assignments or designation for staff ID #{{ staff.staff_id }}.{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 600px; margin: 0 auto;">
+    <h2 style="font-family: var(--font-outfit); font-size: 1.3rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; color: var(--color-primary);">
+        <i class="fa-solid fa-user-pen"></i> Update Staff Record
+    </h2>
+    
+    <form action="{{ url_for('edit_staff', staff_id=staff.staff_id) }}" method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" class="form-control" value="{{ staff.name }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" value="{{ staff.email_id }}" required>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="contact_number">Contact Number</label>
+                <input type="tel" id="contact_number" name="contact_number" class="form-control" value="{{ staff.contact_number }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="designation">Designation</label>
+                <select id="designation" name="designation" class="form-control" required>
+                    <option value="Admin" {% if staff.designation == 'Admin' %}selected{% endif %}>Admin / Warden</option>
+                    <option value="Warden" {% if staff.designation == 'Warden' %}selected{% endif %}>Assistant Warden</option>
+                    <option value="Security" {% if staff.designation == 'Security' %}selected{% endif %}>Security Guard</option>
+                    <option value="Maintenance" {% if staff.designation == 'Maintenance' %}selected{% endif %}>Maintenance Staff</option>
+                    <option value="Housekeeping" {% if staff.designation == 'Housekeeping' %}selected{% endif %}>Housekeeper</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" class="form-control" required>
+                    <option value="Male" {% if staff.gender == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if staff.gender == 'Female' %}selected{% endif %}>Female</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="hostel_name">Assigned Hostel</label>
+                <select id="hostel_name" name="hostel_name" class="form-control">
+                    <option value="">None / Unassigned (General Staff)</option>
+                    {% for hostel in hostels %}
+                        <option value="{{ hostel.hostel_name }}" {% if staff.hostel_name == hostel.hostel_name %}selected{% endif %}>
+                            {{ hostel.hostel_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary" style="flex-grow: 1;">
+                <i class="fa-solid fa-floppy-disk"></i> Save Staff Profile
+            </button>
+            <a href="{{ url_for('view_staff') }}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

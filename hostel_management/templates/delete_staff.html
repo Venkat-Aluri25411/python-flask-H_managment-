@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Staff Member - HostelHub{% endblock %}
+
+{% block page_heading %}Remove Staff Record{% endblock %}
+{% block page_subheading %}Confirm removal of staff account and designations.{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 500px; margin: 0 auto; text-align: center; border-color: rgba(239, 68, 68, 0.3);">
+    <i class="fa-solid fa-user-slash" style="font-size: 4rem; color: var(--color-danger); margin-bottom: 1.5rem;"></i>
+    <h2 style="font-family: var(--font-outfit); font-weight: 700; margin-bottom: 1rem;">Delete Staff Record?</h2>
+    
+    <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.5; margin-bottom: 2rem;">
+        You are about to delete the profile of staff member **{{ staff.name }}** ({{ staff.email_id }}).
+        This member will lose all access to the system. 
+        This action cannot be undone.
+    </p>
+
+    <form action="{{ url_for('delete_staff', staff_id=staff.staff_id) }}" method="POST">
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-danger" style="flex-grow: 1; padding: 0.8rem;">
+                Yes, Delete Record
+            </button>
+            <a href="{{ url_for('view_staff') }}" class="btn btn-secondary" style="flex-grow: 1; padding: 0.8rem;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

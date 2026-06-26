@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - HostelHub{% endblock %}
+
+{% block page_heading %}Management Dashboard{% endblock %}
+{% block page_subheading %}Overview of operations, room allocations, leaves, and maintenance requests.{% endblock %}
+
+{% block content %}
+<!-- SQL Counts Cards Grid -->
+<div class="stats-grid">
+    <!-- Total Students Card -->
+    <a href="{{ url_for('view_students') }}" class="welcome-card-link">
+        <div class="glass-card stat-card">
+            <div class="stat-header">
+                <span>Total Students</span>
+                <i class="fa-solid fa-user-graduate stat-icon" style="color: var(--color-primary);"></i>
+            </div>
+            <div class="stat-value">{{ counts.total_students }}</div>
+        </div>
+    </a>
+    
+    <!-- Pending Maintenance Card -->
+    <a href="{{ url_for('complaints') }}" class="welcome-card-link">
+        <div class="glass-card stat-card">
+            <div class="stat-header">
+                <span>Pending Maintenance</span>
+                <i class="fa-solid fa-wrench stat-icon" style="color: var(--color-warning);"></i>
+            </div>
+            <div class="stat-value">{{ counts.pending_maintenance }}</div>
+        </div>
+    </a>
+
+    <!-- Students on Leave Card -->
+    <a href="{{ url_for('manage_leaves') }}" class="welcome-card-link">
+        <div class="glass-card stat-card">
+            <div class="stat-header">
+                <span>Students On Leave</span>
+                <i class="fa-solid fa-plane-departure stat-icon" style="color: var(--color-info);"></i>
+            </div>
+            <div class="stat-value">{{ counts.students_on_leave }}</div>
+        </div>
+    </a>
+
+    <!-- Unpaid Fees Card -->
+    <a href="{{ url_for('fee_management') }}" class="welcome-card-link">
+        <div class="glass-card stat-card">
+            <div class="stat-header">
+                <span>Unpaid Fees</span>
+                <i class="fa-solid fa-file-invoice-dollar stat-icon" style="color: var(--color-danger);"></i>
+            </div>
+            <div class="stat-value">{{ counts.unpaid_fees }}</div>
+        </div>
+    </a>
+</div>
+
+<!-- Shortcuts and Admin Quick Access -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+    <!-- Shortcuts -->
+    <div class="glass-card">
+        <h3 style="font-family: var(--font-outfit); margin-bottom: 1.5rem;"><i class="fa-solid fa-bolt" style="color: var(--color-warning);"></i> Quick Actions</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <a href="{{ url_for('add_student') }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-user-plus"></i> Add Student</a>
+            <a href="{{ url_for('add_staff') }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-plus"></i> Add Staff</a>
+            <a href="{{ url_for('visitor_tracking') }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-address-book"></i> Log Visitor</a>
+            <a href="{{ url_for('manage_notices') }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-bullhorn"></i> Post Notice</a>
+        </div>
+    </div>
+    
+    <!-- Hostel & Rooms Overview -->
+    <div class="glass-card">
+        <h3 style="font-family: var(--font-outfit); margin-bottom: 1.5rem;"><i class="fa-solid fa-hotel" style="color: var(--color-primary);"></i> Hostel Occupancy</h3>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for hostel in hostels_data %}
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem;">
+                    <span style="font-weight: 500;">{{ hostel.hostel_name }}</span>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span style="color: var(--text-secondary); font-size: 0.9rem;">
+                            {{ hostel.total_students_present }} Resident(s)
+                        </span>
+                        <a href="{{ url_for('hostel_details', hostel_name=hostel.hostel_name) }}" style="color: var(--color-primary); text-decoration: none; font-size: 0.85rem; font-weight: 600;">
+                            View <i class="fa-solid fa-chevron-right" style="font-size: 0.75rem;"></i>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

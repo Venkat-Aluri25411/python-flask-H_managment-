@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Room Allocation - HostelHub{% endblock %}
+
+{% block page_heading %}Room Allocation{% endblock %}
+{% block page_subheading %}Manage and view your room accommodation status.{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div class="glass-card">
+        <h2 style="font-family: var(--font-outfit); font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem;">
+            <i class="fa-solid fa-hotel" style="color: var(--color-primary);"></i> Accommodation Status
+        </h2>
+
+        {% if student.room %}
+            <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                <div style="padding: 1.25rem; background: rgba(99, 102, 241, 0.1); border: 1px solid var(--border-glow); border-radius: var(--radius-md); text-align: center;">
+                    <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.25rem;">YOUR ALLOCATED ROOM</div>
+                    <div style="font-family: var(--font-outfit); font-size: 2.5rem; font-weight: 800; color: var(--text-primary);">
+                        {{ student.hostel_name }} — {{ student.room }}
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem;">
+                        <span style="color: var(--text-secondary);">Room Partner Capacity</span>
+                        <span style="font-weight: 600;">{{ room_details.capacity }} Students</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem;">
+                        <span style="color: var(--text-secondary);">Available Space left in Room</span>
+                        <span style="font-weight: 600;">{{ room_details.available_space }} Slots</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem;">
+                        <span style="color: var(--text-secondary);">Room Status</span>
+                        {% if room_details.available_space == 0 %}
+                            <span class="badge badge-danger">FULL</span>
+                        {% else %}
+                            <span class="badge badge-success">AVAILABLE</span>
+                        {% endif %}
+                    </div>
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem;">
+                        <span style="color: var(--text-secondary);">First Login / Allocation Date</span>
+                        <span style="font-weight: 600;">{{ student.first_login_date.strftime('%Y-%m-%d %H:%M') if student.first_login_date else 'N/A' }}</span>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 1.5rem 0;">
+                <i class="fa-solid fa-bed" style="font-size: 3.5rem; color: var(--color-warning); margin-bottom: 1.5rem; animation: pulse 2s infinite;"></i>
+                <h3 style="font-family: var(--font-outfit); font-size: 1.3rem; margin-bottom: 0.75rem;">Automatic Room Allocation</h3>
+                
+                <div style="background: rgba(255, 255, 255, 0.02); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light); text-align: left; margin-bottom: 2rem; font-size: 0.9rem; line-height: 1.6;">
+                    <strong style="color: var(--color-primary); display: block; margin-bottom: 0.5rem;">Allocation Rules:</strong>
+                    <ul style="padding-left: 1.25rem; color: var(--text-secondary);">
+                        <li>Male students will be allocated to available spaces in **Hostel A, B, or C**.</li>
+                        <li>Female students will be allocated to available spaces in **Hostel G**.</li>
+                        <li>The system automatically scans for rooms with available space.</li>
+                    </ul>
+                </div>
+                
+                <form action="{{ url_for('room_allocation') }}" method="POST">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.9rem;">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Allocate Room Automatically
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.05); opacity: 1; }
+    100% { transform: scale(1); opacity: 0.8; }
+}
+</style>
+{% endblock %}
